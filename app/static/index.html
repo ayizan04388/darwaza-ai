@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darwaza AI: one door between your app and AI</title>
+<meta name="description" content="An OpenAI-compatible API gateway for Gemini, with keys, limits and usage for every app.">
+<meta name="theme-color" content="#a5174f">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body data-door="closed">
+<header>
+  <a class="mark" href="/">Darwaza AI</a>
+  <nav><a href="/docs">API reference</a> <a href="https://github.com/ayizan04388/darwaza-ai">Source code</a></nav>
+</header>
+<main>
+  <section class="front">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="side">
+      <h1>Your app knocks. AI answers.</h1>
+      <p class="lead">Darwaza is a guarded door to Gemini. It speaks the OpenAI format, checks every key, and stops anyone who asks for too much.</p>
+
+      <div id="get">
+        <div class="row wrap">
+          <button type="button" class="main" id="make">Get a trial key</button>
+          <button type="button" class="quiet" id="sneak">Knock without a key</button>
+        </div>
+        <p class="small">No sign-up. A key lasts 7 days.</p>
+        <details>
+          <summary>I already have a key</summary>
+          <form id="own">
+            <label for="own-key">Your key</label>
+            <div class="row"><input id="own-key" type="password" autocomplete="off" spellcheck="false" placeholder="dz_..." required><button type="submit">Use it</button></div>
+          </form>
+        </details>
+      </div>
+
+      <div id="inside" hidden>
+        <div class="key">
+          <p id="key-label">Your key</p>
+          <div class="row"><code id="key"></code><button type="button" id="copy-key">Copy key</button></div>
+          <p class="small" id="key-note"></p>
+        </div>
+        <form id="ask">
+          <label for="message">Send a message through the door</label>
+          <textarea id="message" rows="2" maxlength="2000" required>Chai ke baare mein ek mazedaar line bolo</textarea>
+          <div class="row"><button type="submit" class="main" id="send">Send</button></div>
+        </form>
+        <output id="reply" for="message" hidden></output>
+        <p class="small" id="facts"></p>
+      </div>
+
+      <p id="problem" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="room" aria-labelledby="code-title">
+    <div>
+      <h2 id="code-title">Change two lines in your app</h2>
+      <p>Code written for OpenAI works here. Give it this address and your Darwaza key.</p>
+      <div class="tabs" role="group" aria-label="Language">
+        <button type="button" data-code="python" aria-pressed="true">Python</button>
+        <button type="button" data-code="js" aria-pressed="false">JavaScript</button>
+        <button type="button" data-code="curl" aria-pressed="false">curl</button>
+        <button type="button" id="copy-code">Copy code</button>
+      </div>
+      <pre tabindex="0"><code id="code"></code></pre>
+      <p class="small">Keep the key on your server. Anyone who sees it can spend its limit.</p>
+    </div>
+
+    <div>
+      <h2>What this key has used</h2>
+      <p id="no-usage">Get a key and send a message. Every request will be listed here.</p>
+      <div id="usage" hidden>
+        <div class="meter"><label for="m-requests">Requests today</label><span id="t-requests"></span><meter id="m-requests" min="0"></meter></div>
+        <div class="meter"><label for="m-tokens">Tokens today</label><span id="t-tokens"></span><meter id="m-tokens" min="0"></meter></div>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">Time</th><th scope="col">Model</th><th scope="col">Status</th><th scope="col">Tokens</th><th scope="col">Took</th></tr></thead>
+          <tbody id="recent"></tbody>
+        </table></div>
+        <button type="button" class="danger" id="delete">Delete this key</button>
+      </div>
+      <p class="small">Messages and replies are never saved, only these numbers.</p>
+    </div>
+  </section>
+</main>
+<footer><p>A portfolio project on free servers. Messages go to Google Gemini, so leave out private details.</p></footer>
+</body>
+</html>
