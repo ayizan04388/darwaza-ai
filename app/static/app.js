@@ -59,16 +59,27 @@ function remember(value) {
   } catch { /* storage band ho to key sirf is page tak yaad rahegi */ }
 }
 
+// key chhupi rehti hai, taaki screenshot ya screen share mein na chali jaye
+function showKey(open) {
+  $("key").textContent = open ? key : `${key.slice(0, 7)}${"•".repeat(10)}`;
+  $("show-key").textContent = open ? "Hide" : "Show";
+  $("show-key").setAttribute("aria-pressed", open);
+}
+
+// model ka **mota** text, bina innerHTML ke
+function write(node, text) {
+  node.replaceChildren(...text.split(/\*\*(.+?)\*\*/).map((bit, i) => (i % 2 ? el("strong", bit) : bit)));
+}
+
 function useKey(value, expiresAt, fresh) {
   key = value;
   remember(value);
   problem("");
   $("get").hidden = true;
   $("inside").hidden = false;
-  $("key").textContent = fresh ? value : `${value.slice(0, 7)}${"•".repeat(12)}`;
-  $("key-label").textContent = fresh ? "Your key, shown only now" : "Your key";
+  showKey(false);
   const until = new Date(expiresAt * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long" });
-  $("key-note").textContent = `Works until ${until}.`;
+  $("key-note").textContent = `Works until ${until}.${fresh ? " Copy it now, you cannot get it back after closing this tab." : ""}`;
   setDoor("unlocked");
   showCode();
 }
@@ -154,17 +165,18 @@ async function ask() {
   });
   setDoor("open");
   reply.hidden = false;
-  let model = "", usage = null, ended = false;
+  let text = "", model = "", usage = null, ended = false;
   for await (const data of sse(response)) {
     if (data === "[DONE]") { ended = true; break; }
     const event = JSON.parse(data);
     if (event.error) throw new CutOff(0, event.error);
     model = event.model;
     usage = event.usage ?? usage;
-    reply.textContent += event.choices[0]?.delta.content ?? "";
+    text += event.choices[0]?.delta.content ?? "";
+    write(reply, text);
   }
   if (!ended) throw new CutOff(0, { message: "The reply was cut off. Try again." });
-  if (!reply.textContent) reply.textContent = "(The model gave no text for this message.)";
+  if (!text) reply.textContent = "(The model gave no text for this message.)";
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   const left = response.headers.get("X-RateLimit-Remaining-Today");
   $("facts").textContent = `${model} answered in ${seconds} s with ${usage?.total_tokens ?? 0} tokens. ${left} requests left today.`;
@@ -273,6 +285,7 @@ async function copy(button, text) {
   }
   setTimeout(() => (button.textContent = label), 1600);
 }
+$("show-key").onclick = () => showKey($("show-key").textContent === "Show");
 $("copy-key").onclick = (e) => copy(e.target, key);
 $("copy-code").onclick = (e) => copy(e.target, code(key || "dz_your_key"));
 
